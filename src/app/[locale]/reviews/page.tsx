@@ -31,6 +31,9 @@ export default async function ReviewsPage({ params }: PageProps) {
   const reviewsUrl = googleReviewsUrl(placeId);
   const writeUrl = GOOGLE_WRITE_REVIEW_URL;
   const hasReviews = reviews.length > 0;
+  // Section-level "Reviews from Google" attribution only when real poller rows
+  // exist; per-card marks distinguish Google reviews from manual testimonials.
+  const hasGoogleReviews = reviews.some((r) => r.isGoogle);
 
   return (
     <div className="section-py min-h-screen bg-white">
@@ -61,9 +64,11 @@ export default async function ReviewsPage({ params }: PageProps) {
 
         {hasReviews ? (
           <Reveal>
-            <div className="mb-5">
-              <GoogleBadge label={t("fromGoogle")} href={reviewsUrl} />
-            </div>
+            {hasGoogleReviews && (
+              <div className="mb-5">
+                <GoogleBadge label={t("fromGoogle")} href={reviewsUrl} />
+              </div>
+            )}
             <ReviewsCarousel reviews={reviews} labels={{ prev: t("prev"), next: t("next") }} />
           </Reveal>
         ) : (

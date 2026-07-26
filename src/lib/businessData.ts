@@ -23,6 +23,8 @@ export interface ReviewCard {
   rating: number;
   text: string | null;
   publishedAt: Date;
+  /** True for poller-sourced Google reviews; false for manually-added testimonials. */
+  isGoogle: boolean;
 }
 
 export interface ReviewsData {
@@ -47,11 +49,16 @@ export const getReviewsData = cache(async (): Promise<ReviewsData> => {
         where: { flagged: false, rating: { gte: 4 } },
         orderBy: { publishedAt: "desc" },
         take: 8,
-        select: { id: true, authorName: true, rating: true, text: true, publishedAt: true },
+        select: { id: true, googleReviewId: true, authorName: true, rating: true, text: true, publishedAt: true },
       }),
     ]);
     return {
-      reviews,
+      // Source is inferred from the key prefix: poller IDs are `${placeId}:...`,
+      // manual entries are `manual:...`. Never leak the raw key to the client.
+      reviews: reviews.map(({ googleReviewId, ...r }) => ({
+        ...r,
+        isGoogle: !googleReviewId.startsWith("manual:"),
+      })),
       rating: bs?.googleOverallRating ?? null,
       count: bs?.googleTotalRatings ?? null,
       placeId: bs?.googlePlaceId ?? null,

@@ -5,7 +5,7 @@ import { formatDistanceToNow } from "date-fns";
 import SectionLabel from "@/components/ui/SectionLabel";
 import Reveal from "@/components/ui/Reveal";
 import StarRating from "@/components/reviews/StarRating";
-import GoogleBadge from "@/components/reviews/GoogleBadge";
+import GoogleBadge, { GoogleReviewMark } from "@/components/reviews/GoogleBadge";
 import { getReviewsData } from "@/lib/businessData";
 import { GOOGLE_WRITE_REVIEW_URL } from "@/lib/businessInfo";
 
@@ -54,8 +54,11 @@ export default async function HomeReviews({ locale }: { locale: string }) {
                 )}
                 <figcaption className="mt-auto flex items-center justify-between gap-3 border-t border-gray-200/70 pt-4">
                   <span className="font-poppins text-sm font-bold text-brand-navy">{r.authorName}</span>
-                  <span className="font-inter text-xs text-brand-navy-dark/60">
-                    {formatDistanceToNow(r.publishedAt, { addSuffix: true })}
+                  <span className="flex flex-col items-end gap-1 text-right">
+                    {r.isGoogle && <GoogleReviewMark />}
+                    <span className="font-inter text-xs text-brand-navy-dark/60">
+                      {formatDistanceToNow(r.publishedAt, { addSuffix: true })}
+                    </span>
                   </span>
                 </figcaption>
               </figure>

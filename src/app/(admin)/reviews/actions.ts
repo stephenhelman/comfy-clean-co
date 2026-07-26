@@ -173,7 +173,6 @@ export async function matchReviewToRequest(googleReviewId: string, reviewRequest
 }
 
 export async function addGoogleReview(data: {
-  googleReviewId: string
   authorName: string
   rating: number
   text: string
@@ -181,9 +180,14 @@ export async function addGoogleReview(data: {
 }) {
   const session = await getSession()
 
+  // Manual entries aren't API-sourced. Generate a stable, prefixed unique key so
+  // a later Places poll (whose IDs are `${placeId}:${author}:${time}`) can never
+  // collide with or overwrite a manual row. Source is inferred from this prefix.
+  const googleReviewId = `manual:${crypto.randomUUID()}`
+
   const review = await db.googleReview.create({
     data: {
-      googleReviewId: data.googleReviewId,
+      googleReviewId,
       authorName: data.authorName,
       rating: data.rating,
       text: data.text || null,

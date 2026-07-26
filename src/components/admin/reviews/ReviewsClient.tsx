@@ -71,18 +71,16 @@ function AddReviewModal({ onClose }: { onClose: () => void }) {
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState('')
   const [form, setForm] = useState({
-    googleReviewId: '', authorName: '', rating: '5', text: '', publishedAt: '',
+    authorName: '', rating: '5', text: '', publishedAt: '',
   })
 
   function handle() {
-    if (!form.googleReviewId.trim()) { setError('Google Review ID is required'); return }
     if (!form.authorName.trim()) { setError('Author name is required'); return }
     if (!form.publishedAt) { setError('Published date is required'); return }
     setError('')
     startTransition(async () => {
       try {
         await addGoogleReview({
-          googleReviewId: form.googleReviewId,
           authorName: form.authorName,
           rating: parseInt(form.rating),
           text: form.text,
@@ -99,16 +97,13 @@ function AddReviewModal({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-bold text-gray-900">Add Google Review</h3>
+          <h3 className="text-lg font-bold text-gray-900">Add Review</h3>
           <button onClick={onClose}><X className="w-5 h-5 text-gray-400" /></button>
         </div>
+        <p className="text-xs text-gray-400 mb-4 -mt-2">
+          Manually-entered testimonial. Shown on the site as a customer review (no Google badge).
+        </p>
         <div className="space-y-3">
-          <div>
-            <label className="block text-xs text-gray-500 mb-1">Google Review ID</label>
-            <input value={form.googleReviewId} onChange={e => setForm(f => ({ ...f, googleReviewId: e.target.value }))}
-              placeholder="Unique identifier from Google"
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" />
-          </div>
           <div>
             <label className="block text-xs text-gray-500 mb-1">Reviewer Name</label>
             <input value={form.authorName} onChange={e => setForm(f => ({ ...f, authorName: e.target.value }))}

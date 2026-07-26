@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import StarRating from "./StarRating";
+import { GoogleReviewMark } from "./GoogleBadge";
 import type { ReviewCard } from "@/lib/businessData";
 
 interface ReviewsCarouselProps {
@@ -49,8 +50,11 @@ export default function ReviewsCarousel({ reviews, labels }: ReviewsCarouselProp
               )}
               <figcaption className="mt-auto flex items-center justify-between gap-3 border-t border-gray-200/70 pt-4">
                 <span className="font-poppins text-sm font-bold text-brand-navy">{r.authorName}</span>
-                <span className="font-inter text-xs text-brand-navy-dark/60">
-                  {formatDistanceToNow(r.publishedAt, { addSuffix: true })}
+                <span className="flex flex-col items-end gap-1 text-right">
+                  {r.isGoogle && <GoogleReviewMark />}
+                  <span className="font-inter text-xs text-brand-navy-dark/60">
+                    {formatDistanceToNow(r.publishedAt, { addSuffix: true })}
+                  </span>
                 </span>
               </figcaption>
             </figure>
