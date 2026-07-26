@@ -68,3 +68,34 @@ export const getReviewsData = cache(async (): Promise<ReviewsData> => {
     return { reviews: [], rating: null, count: null, placeId: null };
   }
 });
+
+export interface GoogleAggregate {
+  /** Average rating to one decimal (e.g. 5.0), or null when no qualifying reviews. */
+  rating: number | null;
+  /** Number of qualifying Google reviews. */
+  count: number;
+}
+
+/**
+ * Live aggregate for the homepage trust stat, computed from GoogleReview rows —
+ * NOT from BusinessSettings.googleOverallRating/googleTotalRatings (those are the
+ * Places-poll figures, which cap at 5 and undercount the hand-entered rows).
+ *
+ * Same visibility filter as the carousel (flagged = false, rating >= 4) and only
+ * genuinely-Google sources (poll / manual_google). Returns rating = null when
+ * there are zero qualifying reviews so the caller can hide the stat.
+ */
+export const getGoogleReviewAggregate = cache(async (): Promise<GoogleAggregate> => {
+  try {
+    const agg = await db.googleReview.aggregate({
+      where: { flagged: false, rating: { gte: 4 }, source: { in: [...GOOGLE_SOURCES] } },
+      _avg: { rating: true },
+      _count: { _all: true },
+    });
+    const count = agg._count._all;
+    if (count === 0 || agg._avg.rating == null) return { rating: null, count: 0 };
+    return { rating: Math.round(agg._avg.rating * 10) / 10, count };
+  } catch {
+    return { rating: null, count: 0 };
+  }
+});
