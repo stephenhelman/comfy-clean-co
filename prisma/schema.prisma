@@ -535,6 +535,11 @@ model GoogleReview {
   publishedAt         DateTime
   pulledAt            DateTime  @default(now())
 
+  // Origin of the row: "poll" (Places poller), "manual_google" (real Google
+  // review hand-entered — counts as Google), "testimonial" (customer quote not
+  // from Google). Nullable + additive; superseded the old manual: key-prefix inference.
+  source              String?
+
   flagged             Boolean   @default(false)
   flagAcknowledgedAt  DateTime?
   flagAcknowledgedBy  String?
@@ -545,6 +550,7 @@ model GoogleReview {
   @@index([publishedAt])
   @@index([flagged])
   @@index([reviewRequestId])
+  @@index([source])
 }
 
 // ─── Communication (Phase 11) ─────────────────────────────────────────────────

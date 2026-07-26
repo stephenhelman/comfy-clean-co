@@ -17,13 +17,16 @@ export const getBusinessPhone = cache(async (): Promise<string> => {
   }
 });
 
+/** Sources that count as genuinely Google-originated for badge + aggregate. */
+export const GOOGLE_SOURCES = ["poll", "manual_google"] as const;
+
 export interface ReviewCard {
   id: string;
   authorName: string;
   rating: number;
   text: string | null;
   publishedAt: Date;
-  /** True for poller-sourced Google reviews; false for manually-added testimonials. */
+  /** True for genuinely Google-sourced reviews (poll / manual_google); false for testimonials. */
   isGoogle: boolean;
 }
 
@@ -36,8 +39,8 @@ export interface ReviewsData {
 
 /**
  * Reviews for public display: non-flagged, rating >= 4, newest first, take 8.
- * Aggregate rating/count + googlePlaceId come from BusinessSettings. Read-only —
- * no Google polling, no writes, no admin-pipeline involvement.
+ * `isGoogle` is derived from the explicit `source` column (poll / manual_google
+ * count as Google; testimonial does not). Read-only — no polling or writes.
  */
 export const getReviewsData = cache(async (): Promise<ReviewsData> => {
   try {
@@ -49,15 +52,13 @@ export const getReviewsData = cache(async (): Promise<ReviewsData> => {
         where: { flagged: false, rating: { gte: 4 } },
         orderBy: { publishedAt: "desc" },
         take: 8,
-        select: { id: true, googleReviewId: true, authorName: true, rating: true, text: true, publishedAt: true },
+        select: { id: true, source: true, authorName: true, rating: true, text: true, publishedAt: true },
       }),
     ]);
     return {
-      // Source is inferred from the key prefix: poller IDs are `${placeId}:...`,
-      // manual entries are `manual:...`. Never leak the raw key to the client.
-      reviews: reviews.map(({ googleReviewId, ...r }) => ({
+      reviews: reviews.map(({ source, ...r }) => ({
         ...r,
-        isGoogle: !googleReviewId.startsWith("manual:"),
+        isGoogle: source != null && (GOOGLE_SOURCES as readonly string[]).includes(source),
       })),
       rating: bs?.googleOverallRating ?? null,
       count: bs?.googleTotalRatings ?? null,

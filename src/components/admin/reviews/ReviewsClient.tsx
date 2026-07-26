@@ -70,8 +70,11 @@ interface Props {
 function AddReviewModal({ onClose }: { onClose: () => void }) {
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState('')
-  const [form, setForm] = useState({
-    authorName: '', rating: '5', text: '', publishedAt: '',
+  const [form, setForm] = useState<{
+    authorName: string; rating: string; text: string; publishedAt: string
+    source: 'manual_google' | 'testimonial'
+  }>({
+    authorName: '', rating: '5', text: '', publishedAt: '', source: 'manual_google',
   })
 
   function handle() {
@@ -85,6 +88,7 @@ function AddReviewModal({ onClose }: { onClose: () => void }) {
           rating: parseInt(form.rating),
           text: form.text,
           publishedAt: form.publishedAt,
+          source: form.source,
         })
         onClose()
       } catch (e) {
@@ -101,9 +105,20 @@ function AddReviewModal({ onClose }: { onClose: () => void }) {
           <button onClick={onClose}><X className="w-5 h-5 text-gray-400" /></button>
         </div>
         <p className="text-xs text-gray-400 mb-4 -mt-2">
-          Manually-entered testimonial. Shown on the site as a customer review (no Google badge).
+          {form.source === 'manual_google'
+            ? 'A real Google review, entered by hand. Counts toward the Google rating and shows the Google badge.'
+            : 'A customer testimonial not from Google. Shown as a plain quote — no Google badge, not counted as a Google review.'}
         </p>
         <div className="space-y-3">
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">Source</label>
+            <select value={form.source}
+              onChange={e => setForm(f => ({ ...f, source: e.target.value as 'manual_google' | 'testimonial' }))}
+              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="manual_google">Google review (entered by hand)</option>
+              <option value="testimonial">Testimonial (not from Google)</option>
+            </select>
+          </div>
           <div>
             <label className="block text-xs text-gray-500 mb-1">Reviewer Name</label>
             <input value={form.authorName} onChange={e => setForm(f => ({ ...f, authorName: e.target.value }))}
