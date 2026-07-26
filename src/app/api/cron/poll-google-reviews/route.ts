@@ -100,6 +100,7 @@ export async function GET(req: NextRequest) {
         publishedAt,
         pulledAt: new Date(),
         flagged: isNegative,
+        source: 'poll',
       },
     })
 

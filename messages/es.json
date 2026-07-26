@@ -114,7 +114,7 @@
     "fromGoogle": "Reseñas de Google",
     "viaGoogle": "vía Google",
     "reviewUsCta": "Déjanos una reseña en Google",
-    "ratingCount": "{count} reseñas de Google",
+    "ratingCount": "{count, plural, one {# reseña de Google} other {# reseñas de Google}}",
     "emptyTitle": "Sé nuestra primera reseña",
     "emptyBody": "Apenas estamos empezando en línea. Si hemos limpiado para ti, una breve reseña en Google ayuda a que tus vecinos nos encuentren.",
     "prev": "Reseñas anteriores",

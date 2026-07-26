@@ -114,7 +114,7 @@
     "fromGoogle": "Reviews from Google",
     "viaGoogle": "via Google",
     "reviewUsCta": "Review us on Google",
-    "ratingCount": "{count} Google reviews",
+    "ratingCount": "{count, plural, one {# Google review} other {# Google reviews}}",
     "emptyTitle": "Be our first review",
     "emptyBody": "We're just getting started online. If we've cleaned for you, a quick Google review helps your neighbors find us.",
     "prev": "Previous reviews",

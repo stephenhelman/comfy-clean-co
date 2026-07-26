@@ -6,17 +6,26 @@ import SectionLabel from "@/components/ui/SectionLabel";
 import Reveal from "@/components/ui/Reveal";
 import StarRating from "@/components/reviews/StarRating";
 import GoogleBadge, { GoogleReviewMark } from "@/components/reviews/GoogleBadge";
-import { getReviewsData } from "@/lib/businessData";
+import { getReviewsData, getGoogleReviewAggregate } from "@/lib/businessData";
 import { GOOGLE_WRITE_REVIEW_URL } from "@/lib/businessInfo";
 
 /**
  * Home-page social proof: the live Google reviews + aggregate, a deep link to
  * the full Reviews page, and a direct "Review us on Google" CTA. Renders nothing
  * when there are no qualifying reviews (the dedicated page owns the empty state).
+ *
+ * The headline stat (rating + count) is computed live from GoogleReview rows via
+ * getGoogleReviewAggregate — NOT from the BusinessSettings poll figures, so it
+ * honestly reflects hand-entered Google reviews too.
  */
 export default async function HomeReviews({ locale }: { locale: string }) {
-  const { reviews, rating, count } = await getReviewsData();
+  const [{ reviews }, aggregate] = await Promise.all([
+    getReviewsData(),
+    getGoogleReviewAggregate(),
+  ]);
   if (reviews.length === 0) return null;
+
+  const { rating, count } = aggregate;
 
   const t = await getTranslations({ locale, namespace: "reviews" });
   const top = reviews.slice(0, 3);
@@ -34,7 +43,7 @@ export default async function HomeReviews({ locale }: { locale: string }) {
               <span className="font-poppins text-3xl font-extrabold text-brand-navy">{rating.toFixed(1)}</span>
               <div>
                 <StarRating rating={rating} />
-                {count != null && (
+                {count > 0 && (
                   <p className="mt-1 font-inter text-xs text-brand-navy-dark/70">{t("ratingCount", { count })}</p>
                 )}
               </div>

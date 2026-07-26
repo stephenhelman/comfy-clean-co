@@ -177,13 +177,18 @@ export async function addGoogleReview(data: {
   rating: number
   text: string
   publishedAt: string
+  source?: 'manual_google' | 'testimonial'
 }) {
   const session = await getSession()
 
   // Manual entries aren't API-sourced. Generate a stable, prefixed unique key so
   // a later Places poll (whose IDs are `${placeId}:${author}:${time}`) can never
-  // collide with or overwrite a manual row. Source is inferred from this prefix.
+  // collide with or overwrite a manual row.
   const googleReviewId = `manual:${crypto.randomUUID()}`
+
+  // "manual_google" = a real Google review copied by hand (counts as Google);
+  // "testimonial" = a customer quote not from Google. Default to manual_google.
+  const source = data.source === 'testimonial' ? 'testimonial' : 'manual_google'
 
   const review = await db.googleReview.create({
     data: {
@@ -193,6 +198,7 @@ export async function addGoogleReview(data: {
       text: data.text || null,
       publishedAt: new Date(data.publishedAt),
       flagged: data.rating < 4,
+      source,
     },
   })
 
