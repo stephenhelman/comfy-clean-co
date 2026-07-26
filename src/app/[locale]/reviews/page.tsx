@@ -5,7 +5,7 @@ import Reveal from "@/components/ui/Reveal";
 import StarRating from "@/components/reviews/StarRating";
 import GoogleBadge from "@/components/reviews/GoogleBadge";
 import ReviewsCarousel from "@/components/reviews/ReviewsCarousel";
-import { getReviewsData } from "@/lib/businessData";
+import { getReviewsData, getGoogleReviewAggregate } from "@/lib/businessData";
 import { googleReviewsUrl, GOOGLE_WRITE_REVIEW_URL } from "@/lib/businessInfo";
 import { localeAlternates } from "@/lib/seo";
 
@@ -26,7 +26,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ReviewsPage({ params }: PageProps) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "reviews" });
-  const { reviews, rating, count, placeId } = await getReviewsData();
+  const [{ reviews, placeId }, { rating, count }] = await Promise.all([
+    getReviewsData(),
+    getGoogleReviewAggregate(),
+  ]);
 
   const reviewsUrl = googleReviewsUrl(placeId);
   const writeUrl = GOOGLE_WRITE_REVIEW_URL;
@@ -46,13 +49,13 @@ export default async function ReviewsPage({ params }: PageProps) {
               {t("subhead")}
             </p>
           </div>
-          {/* Aggregate rating, when the admin pipeline has populated it */}
+          {/* Live aggregate over genuinely-Google reviews (poll + manual_google) */}
           {rating != null && (
             <div className="flex items-center gap-3 rounded-2xl border border-gray-200/80 bg-brand-off-white px-5 py-4">
               <span className="font-poppins text-3xl font-extrabold text-brand-navy">{rating.toFixed(1)}</span>
               <div>
                 <StarRating rating={rating} />
-                {count != null && (
+                {count > 0 && (
                   <p className="mt-1 font-inter text-xs text-brand-navy-dark/70">
                     {t("ratingCount", { count })}
                   </p>
