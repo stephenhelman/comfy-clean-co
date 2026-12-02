@@ -118,7 +118,11 @@
     "emptyTitle": "Be our first review",
     "emptyBody": "We're just getting started online. If we've cleaned for you, a quick Google review helps your neighbors find us.",
     "prev": "Previous reviews",
-    "next": "Next reviews"
+    "next": "Next reviews",
+    "homeNotice": "A selection of reviews from Google, newest first, showing 4 stars and up.",
+    "listNotice": "Google shares only a few reviews with us, listed first. Others were added by our team. Each group is newest first, with all ratings shown.",
+    "seeAllOnGoogle": "See all reviews on Google",
+    "viewOnGoogle": "View on Google"
   },
   "gallery": {
     "metaTitle": "Gallery",

@@ -118,7 +118,11 @@
     "emptyTitle": "Sé nuestra primera reseña",
     "emptyBody": "Apenas estamos empezando en línea. Si hemos limpiado para ti, una breve reseña en Google ayuda a que tus vecinos nos encuentren.",
     "prev": "Reseñas anteriores",
-    "next": "Reseñas siguientes"
+    "next": "Reseñas siguientes",
+    "homeNotice": "Una selección de reseñas de Google, de la más reciente a la más antigua, con 4 estrellas o más.",
+    "listNotice": "Google solo comparte algunas reseñas con nosotros; aparecen primero. Las demás las agregó nuestro equipo. Cada grupo va de la más reciente a la más antigua, con todas las calificaciones.",
+    "seeAllOnGoogle": "Ver todas las reseñas en Google",
+    "viewOnGoogle": "Ver en Google"
   },
   "gallery": {
     "metaTitle": "Galería",

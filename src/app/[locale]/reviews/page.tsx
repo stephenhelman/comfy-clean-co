@@ -4,8 +4,8 @@ import SectionLabel from "@/components/ui/SectionLabel";
 import Reveal from "@/components/ui/Reveal";
 import StarRating from "@/components/reviews/StarRating";
 import GoogleBadge from "@/components/reviews/GoogleBadge";
-import ReviewsCarousel from "@/components/reviews/ReviewsCarousel";
-import { getReviewsData, getGoogleReviewAggregate } from "@/lib/businessData";
+import ReviewFigure from "@/components/reviews/ReviewFigure";
+import { getReviewsData } from "@/lib/businessData";
 import { googleReviewsUrl, GOOGLE_WRITE_REVIEW_URL } from "@/lib/businessInfo";
 import { localeAlternates } from "@/lib/seo";
 
@@ -26,16 +26,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ReviewsPage({ params }: PageProps) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "reviews" });
-  const [{ reviews, placeId }, { rating, count }] = await Promise.all([
-    getReviewsData(),
-    getGoogleReviewAggregate(),
-  ]);
+  const { google, stored, rating, count, placeId } = await getReviewsData();
 
   const reviewsUrl = googleReviewsUrl(placeId);
   const writeUrl = GOOGLE_WRITE_REVIEW_URL;
+  const reviews = [...google, ...stored];
   const hasReviews = reviews.length > 0;
-  // Section-level "Reviews from Google" attribution only when real poller rows
-  // exist; per-card marks distinguish Google reviews from manual testimonials.
   const hasGoogleReviews = reviews.some((r) => r.isGoogle);
 
   return (
@@ -49,13 +45,13 @@ export default async function ReviewsPage({ params }: PageProps) {
               {t("subhead")}
             </p>
           </div>
-          {/* Live aggregate over genuinely-Google reviews (poll + manual_google) */}
+          {/* Google's own overall rating, fetched live */}
           {rating != null && (
             <div className="flex items-center gap-3 rounded-2xl border border-gray-200/80 bg-brand-off-white px-5 py-4">
               <span className="font-poppins text-3xl font-extrabold text-brand-navy">{rating.toFixed(1)}</span>
               <div>
                 <StarRating rating={rating} />
-                {count > 0 && (
+                {count != null && count > 0 && (
                   <p className="mt-1 font-inter text-xs text-brand-navy-dark/70">
                     {t("ratingCount", { count })}
                   </p>
@@ -66,14 +62,24 @@ export default async function ReviewsPage({ params }: PageProps) {
         </div>
 
         {hasReviews ? (
-          <Reveal>
+          <>
             {hasGoogleReviews && (
-              <div className="mb-5">
+              <div className="mb-3">
                 <GoogleBadge label={t("fromGoogle")} href={reviewsUrl} />
               </div>
             )}
-            <ReviewsCarousel reviews={reviews} labels={{ prev: t("prev"), next: t("next") }} />
-          </Reveal>
+            <p className="mb-6 max-w-2xl font-inter text-xs text-brand-navy-dark/60">{t("listNotice")}</p>
+            <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {reviews.map((r) => (
+                <li key={r.id}>
+                  <ReviewFigure review={r} locale={locale} viewOnGoogleLabel={t("viewOnGoogle")} />
+                </li>
+              ))}
+            </ul>
+            <div className="mt-10 flex justify-center">
+              <GoogleBadge label={t("seeAllOnGoogle")} href={reviewsUrl} />
+            </div>
+          </>
         ) : (
           // Empty state — the current reality (zero stored reviews). First-class, not broken.
           <Reveal>
