@@ -62,6 +62,11 @@ export const ACTIVITY_EVENTS = {
   REVIEW_AUTO_MATCHED:      'review_auto_matched',
   REVIEW_MANUAL_MATCHED:    'review_manual_matched',
 
+  // Gallery
+  GALLERY_ITEM_ADDED:       'gallery_item_added',
+  GALLERY_ITEM_UPDATED:     'gallery_item_updated',
+  GALLERY_ITEM_DELETED:     'gallery_item_deleted',
+
   // Users
   USER_INVITED:             'user_invited',
   USER_INVITE_ACCEPTED:     'user_invite_accepted',

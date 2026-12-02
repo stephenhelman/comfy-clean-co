@@ -7,7 +7,7 @@ import { useState } from 'react'
 import {
   LayoutDashboard, UserPlus, Users, Sparkles, Calendar, Briefcase,
   Clock, FileText, BarChart2, Star, MessageSquare, Settings, Shield,
-  ChevronRight, LogOut, Menu, X,
+  ChevronRight, LogOut, Menu, X, Images,
 } from 'lucide-react'
 import { hasPermission } from '@/lib/permissions'
 import type { Role, Permission } from '@/lib/permissions'
@@ -53,6 +53,7 @@ const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
     label: 'Admin',
     items: [
       { href: '/reviews',        label: 'Reviews',        icon: Star,         permission: 'reviews.view' },
+      { href: '/gallery',        label: 'Gallery',        icon: Images,        permission: 'gallery.view' },
       { href: '/communications', label: 'Communications', icon: MessageSquare, permission: 'communications.view' },
       { href: '/settings',       label: 'Settings',       icon: Settings,      permission: 'settings.view' },
       { href: '/users',          label: 'Users',          icon: Shield,        permission: 'users.view' },

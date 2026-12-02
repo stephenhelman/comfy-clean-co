@@ -586,3 +586,19 @@ model Communication {
   @@index([createdAt])
   @@index([status])
 }
+
+// ─── GalleryItem (public marketing gallery — intentionally not linked to Job) ─
+model GalleryItem {
+  id              String   @id @default(cuid())
+  type            String   // solo | before_after | other
+  imageUrl        String   // the photo; the "before" shot for before_after
+  afterImageUrl   String?  // before_after only
+  description     String
+  descriptionEs   String?
+  sortOrder       Int      @default(0)
+  published       Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([published, sortOrder])
+}

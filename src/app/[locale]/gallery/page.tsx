@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { ImageIcon } from "lucide-react";
 import SectionLabel from "@/components/ui/SectionLabel";
 import Reveal from "@/components/ui/Reveal";
-import BeforeAfterCard from "@/components/gallery/BeforeAfterCard";
+import GalleryCard from "@/components/gallery/GalleryCard";
 import { getGalleryItems } from "@/lib/gallery";
 import { localeAlternates } from "@/lib/seo";
 
@@ -21,10 +21,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+// Admin edits must show up without a redeploy.
+export const dynamic = "force-dynamic";
+
 export default async function GalleryPage({ params }: PageProps) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "gallery" });
-  const items = getGalleryItems();
+  const items = await getGalleryItems(locale);
   const labels = { before: t("before"), after: t("after") };
 
   return (
@@ -39,8 +42,8 @@ export default async function GalleryPage({ params }: PageProps) {
         {items.length > 0 ? (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {items.map((item, i) => (
-              <Reveal key={i} delay={i * 80}>
-                <BeforeAfterCard item={item} labels={labels} />
+              <Reveal key={item.id} delay={i * 80}>
+                <GalleryCard item={item} labels={labels} />
               </Reveal>
             ))}
           </div>

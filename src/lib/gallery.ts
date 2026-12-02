@@ -1,20 +1,39 @@
-// Gallery source of truth, mirroring the getServices() pattern so a DB/CRM
-// source (admin-phase uploads) can swap in behind getGalleryItems() without
-// touching the page. Shaped for before/after pairs.
+// Gallery source of truth for the public site. Rows are managed in the admin
+// portal (/gallery); images live in a public Vercel Blob store.
+import { db } from "@/lib/db";
+import type { GalleryType } from "@/lib/galleryTypes";
 
-export interface GalleryItem {
-  /** Image URL (before). */
-  before: string;
-  /** Image URL (after). */
-  after: string;
-  /** Short caption describing the job. */
-  caption: string;
+export interface GalleryEntry {
+  id: string;
+  type: GalleryType;
+  /** The photo; the "before" shot for before_after. */
+  imageUrl: string;
+  /** Set for before_after only. */
+  afterImageUrl: string | null;
+  /** Description in the requested locale. */
+  description: string;
 }
 
 /**
- * Manifest for now — intentionally empty (no real photos yet). The page renders
- * a first-class "coming soon" state until real pairs are supplied.
+ * Published items in admin-defined order. Spanish falls back to English when no
+ * translation was entered. Returns [] on a read failure so the page shows its
+ * empty state instead of erroring.
  */
-export function getGalleryItems(): GalleryItem[] {
-  return [];
+export async function getGalleryItems(locale: string): Promise<GalleryEntry[]> {
+  try {
+    const rows = await db.galleryItem.findMany({
+      where: { published: true },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      type: r.type as GalleryType,
+      imageUrl: r.imageUrl,
+      afterImageUrl: r.afterImageUrl,
+      description: (locale === "es" && r.descriptionEs) || r.description,
+    }));
+  } catch (err) {
+    console.error("Gallery read failed:", err);
+    return [];
+  }
 }

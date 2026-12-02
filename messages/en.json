@@ -122,14 +122,14 @@
   },
   "gallery": {
     "metaTitle": "Gallery",
-    "metaDescription": "Before-and-after results from Comfy Clean Co. in Far East El Paso, TX.",
+    "metaDescription": "Photos of recent work from Comfy Clean Co. in Far East El Paso, TX.",
     "label": "OUR WORK",
-    "headline": "Before & After",
+    "headline": "Photo Gallery",
     "subhead": "A look at the difference a Comfy Clean makes, from everyday tidies to deep cleans.",
     "before": "Before",
     "after": "After",
     "emptyTitle": "Photos coming soon",
-    "emptyBody": "We're putting together before-and-after sets from recent jobs. Check back shortly."
+    "emptyBody": "We're putting together photos from recent jobs. Check back shortly."
   },
   "book": {
     "label": "GET STARTED",

@@ -22,6 +22,7 @@ const ROLE_PROTECTED_ROUTES: Record<string, Permission> = {
   "/invoices": "invoices.view",
   "/reports": "reports.operations",
   "/reviews": "reviews.view",
+  "/gallery": "gallery.view",
   "/settings": "settings.view",
   "/communications": "communications.view",
   "/users": "users.view",

@@ -90,6 +90,10 @@ export const PERMISSIONS = {
   'reviews.acknowledge':        ['owner', 'manager'],
   'reviews.match':              ['owner', 'manager'],
 
+  // Gallery (public marketing photos)
+  'gallery.view':               ['owner', 'manager'],
+  'gallery.manage':             ['owner', 'manager'],
+
   // Settings
   'settings.view':              ['owner'],
   'settings.edit':              ['owner'],
@@ -122,6 +126,7 @@ export const NAV_PERMISSIONS: Record<string, Permission> = {
   '/invoices':       'invoices.view',
   '/reports':        'reports.operations',
   '/reviews':        'reviews.view',
+  '/gallery':        'gallery.view',
   '/settings':       'settings.view',
   '/communications': 'communications.view',
   '/users':          'users.view',
