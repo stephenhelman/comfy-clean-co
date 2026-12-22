@@ -25,8 +25,9 @@ export interface ReviewCard {
   publishedAt: Date;
   /** True for Google reviews (live or hand-entered); false for testimonials. */
   isGoogle: boolean;
-  /** Present on live Google reviews only. */
+  /** Google attribution; null on hand-entered rows. */
   authorUrl?: string | null;
+  authorPhotoUri?: string | null;
   reviewUrl?: string | null;
 }
 
@@ -63,18 +64,26 @@ export const getReviewsData = cache(async (): Promise<ReviewsData> => {
       db.googleReview.findMany({
         where: { source: { in: ["poll", "manual_google", "testimonial"] } },
         orderBy: { publishedAt: "desc" },
-        select: { id: true, source: true, authorName: true, rating: true, text: true, publishedAt: true },
+        select: {
+          id: true, source: true, authorName: true, rating: true, text: true, publishedAt: true,
+          authorPhotoUri: true, authorUri: true, reviewUri: true,
+        },
       }),
     ]);
     placeId = bs?.googlePlaceId ?? null;
     rating = bs?.googleOverallRating ?? null;
     count = bs?.googleTotalRatings ?? null;
-    rows = reviews.map((r) => ({ ...r, isGoogle: r.source !== "testimonial" }));
+    rows = reviews.map(({ authorUri, reviewUri, ...r }) => ({
+      ...r,
+      authorUrl: authorUri,
+      reviewUrl: reviewUri,
+      isGoogle: r.source !== "testimonial",
+    }));
   } catch (err) {
     console.error("Reviews read failed:", err);
   }
 
-  const toCard = ({ source: _source, ...r }: ReviewCard & { source: string | null }): ReviewCard => r;
+  const toCard = (r: ReviewCard & { source: string | null }): ReviewCard => ({ ...r, source: undefined } as ReviewCard);
   const google = rows.filter((r) => r.source === "poll").map(toCard);
   const polledAuthors = new Set(google.map((r) => authorKey(r.authorName)));
 

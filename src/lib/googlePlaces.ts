@@ -12,6 +12,7 @@ export interface PlaceReview {
   id: string;
   authorName: string;
   authorUrl: string | null;
+  authorPhotoUri: string | null;
   /** Link to this review on Google Maps. */
   reviewUrl: string | null;
   rating: number;
@@ -38,7 +39,7 @@ interface ApiReview {
   originalText?: ApiText;
   publishTime?: string;
   googleMapsUri?: string;
-  authorAttribution?: { displayName?: string; uri?: string };
+  authorAttribution?: { displayName?: string; uri?: string; photoUri?: string };
 }
 
 interface ApiPlace {
@@ -75,10 +76,10 @@ export async function fetchPlaceData(placeId: string | null): Promise<PlaceData 
           id: r.name,
           authorName: r.authorAttribution?.displayName ?? "Google user",
           authorUrl: r.authorAttribution?.uri ?? null,
+          authorPhotoUri: r.authorAttribution?.photoUri ?? null,
           reviewUrl: r.googleMapsUri ?? null,
           rating: r.rating ?? 0,
-          // Show what the reviewer wrote, not a machine translation.
-          text: r.originalText?.text ?? r.text?.text ?? null,
+          text: r.text?.text ?? r.originalText?.text ?? null,
           publishedAt: new Date(r.publishTime ?? 0),
         }))
         .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime()),

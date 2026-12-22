@@ -46,22 +46,31 @@ export async function GET(req: NextRequest) {
   let negativeAlertSent = false
 
   for (const review of placeData.reviews) {
-    // Stable resource name from Places (New): places/{id}/reviews/{id}
-    const googleReviewId = review.id
-
-    const existing = await db.googleReview.findUnique({ where: { googleReviewId } })
-    if (existing) continue
-
-    const publishedAt = review.publishedAt
+    // Stable Google identifier; a weekly re-poll updates the row instead of duplicating it.
+    const resourceName = review.id
     const isNegative = review.rating <= 3
+
+    const existing = await db.googleReview.findUnique({ where: { resourceName }, select: { id: true } })
+    const attribution = {
+      authorName: review.authorName,
+      authorPhotoUri: review.authorPhotoUri,
+      authorUri: review.authorUrl,
+      reviewUri: review.reviewUrl,
+      rating: review.rating,
+      text: review.text,
+      publishedAt: review.publishedAt,
+    }
+
+    if (existing) {
+      await db.googleReview.update({ where: { resourceName }, data: attribution })
+      continue
+    }
 
     await db.googleReview.create({
       data: {
-        googleReviewId,
-        authorName: review.authorName,
-        rating: review.rating,
-        text: review.text,
-        publishedAt,
+        ...attribution,
+        googleReviewId: resourceName,
+        resourceName,
         pulledAt: new Date(),
         flagged: isNegative,
         source: 'poll',

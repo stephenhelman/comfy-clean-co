@@ -14,9 +14,35 @@ interface ReviewFigureProps {
 
 const linkClass = "underline-offset-2 hover:underline";
 
+/** Google profile photo, or the name's initial when there is none (hand-entered rows). */
+function Avatar({ name, src }: { name: string; src?: string | null }) {
+  if (src) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- Google-hosted avatar, tiny
+      <img
+        src={src}
+        alt=""
+        width={32}
+        height={32}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        className="h-8 w-8 shrink-0 rounded-full bg-gray-200 object-cover"
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-navy/10 font-poppins text-sm font-bold text-brand-navy"
+    >
+      {name.trim().charAt(0).toUpperCase() || "?"}
+    </span>
+  );
+}
+
 /**
- * One review. Live Google reviews link the author's profile and the review
- * itself, as Google's attribution rules require.
+ * One review. Google reviews show the author's photo and name (linked to their
+ * profile) and a View on Google link, as Google's attribution rules require.
  */
 export default function ReviewFigure({ review, locale, viewOnGoogleLabel, clamp }: ReviewFigureProps) {
   return (
@@ -30,14 +56,17 @@ export default function ReviewFigure({ review, locale, viewOnGoogleLabel, clamp 
         </blockquote>
       )}
       <figcaption className="mt-auto flex items-center justify-between gap-3 border-t border-gray-200/70 pt-4">
-        <span className="font-poppins text-sm font-bold text-brand-navy">
-          {review.authorUrl ? (
-            <a href={review.authorUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
-              {review.authorName}
-            </a>
-          ) : (
-            review.authorName
-          )}
+        <span className="flex min-w-0 items-center gap-2.5 font-poppins text-sm font-bold text-brand-navy">
+          {review.isGoogle && <Avatar name={review.authorName} src={review.authorPhotoUri} />}
+          <span className="min-w-0 truncate">
+            {review.authorUrl ? (
+              <a href={review.authorUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                {review.authorName}
+              </a>
+            ) : (
+              review.authorName
+            )}
+          </span>
         </span>
         <span className="flex flex-col items-end gap-1 text-right">
           {review.isGoogle && <GoogleReviewMark />}
