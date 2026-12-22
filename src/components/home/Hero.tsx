@@ -51,7 +51,7 @@ export default async function Hero({ locale, headline, subheadline }: HeroProps)
           <img
             {...mobile}
             alt={t("imageAlt")}
-            className="absolute inset-0 h-full w-full object-cover object-top lg:object-[75%_center]"
+            className="absolute inset-0 h-full w-full object-cover object-top lg:object-[75%_top]"
           />
         </picture>
 
