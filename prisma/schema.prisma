@@ -540,6 +540,13 @@ model GoogleReview {
   // from Google). Nullable + additive; superseded the old manual: key-prefix inference.
   source              String?
 
+  // Google attribution (Places API New). Null on manual / testimonial rows.
+  authorPhotoUri      String?
+  authorUri           String?
+  reviewUri           String?
+  // Places review `name` (places/{placeId}/reviews/{id}); stable Google ID.
+  resourceName        String?   @unique
+
   flagged             Boolean   @default(false)
   flagAcknowledgedAt  DateTime?
   flagAcknowledgedBy  String?
