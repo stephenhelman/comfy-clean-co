@@ -69,8 +69,6 @@ export default async function HomePage({ params }: PageProps) {
         locale={locale}
         headline={(hero.headline as string) ?? "Your Home, Professionally Clean."}
         subheadline={(hero.subheadline as string) ?? ""}
-        ctaPrimary={(hero.cta_primary as string) ?? "Book a Free Visit →"}
-        ctaSecondary={(hero.cta_secondary as string) ?? "View Services"}
       />
       <WhyUs t={whyUs as Parameters<typeof WhyUs>[0]["t"]} />
       {/* Wave motif — green band drips back into the white section below */}
@@ -79,7 +77,7 @@ export default async function HomePage({ params }: PageProps) {
       <HomeReviews locale={locale} />
       <ServicesOverview locale={locale} t={services as Parameters<typeof ServicesOverview>[0]["t"]} />
       <ServiceArea t={serviceArea as Parameters<typeof ServiceArea>[0]["t"]} />
-      <section className="section-py bg-brand-gray-light">
+      <section id="book" className="section-py scroll-mt-16 bg-brand-gray-light">
         <BookingBand t={book as Parameters<typeof BookingBand>[0]["t"]} source="home" />
       </section>
     </>

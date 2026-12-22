@@ -1,161 +1,128 @@
-"use client";
-
 import Link from "next/link";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { ArrowRight } from "lucide-react";
+import { getImageProps } from "next/image";
+import { getTranslations } from "next-intl/server";
+import { ArrowRight, Building2, CalendarCheck, Home, ShieldCheck } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import WaveDivider from "@/components/ui/WaveDivider";
-import { getServicesByDivision } from "@/lib/services";
 
 interface HeroProps {
   locale: string;
   headline: string;
   subheadline: string;
-  ctaPrimary: string;
-  ctaSecondary: string;
 }
 
-const PREFILL_KEY = "comfy_quote_prefill";
+const CHIPS = [
+  { key: "residential", Icon: Home },
+  { key: "commercial", Icon: Building2 },
+  { key: "scheduling", Icon: CalendarCheck },
+  { key: "trusted", Icon: ShieldCheck },
+] as const;
 
-const quoteFieldClass =
-  "bg-white border border-gray-300 text-brand-navy-dark placeholder-gray-500 rounded-lg px-4 py-3 text-sm focus:border-brand-green focus:ring-2 focus:ring-brand-green/30 focus:outline-none transition-colors";
-
-export default function Hero({
-  locale,
-  headline,
-  subheadline,
-  ctaPrimary,
-  ctaSecondary,
-}: HeroProps) {
-  const router = useRouter();
-  const items = useTranslations("services.items");
-  const tHero = useTranslations("hero");
-  const residentialServices = getServicesByDivision("residential");
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [service, setService] = useState("");
-
-  function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
-    e.preventDefault();
-    // Prefill the /book form from the manifest source of truth (residential default).
-    // Carry the source so the eventual submission records "home-hero", not "book".
-    localStorage.setItem(
-      PREFILL_KEY,
-      JSON.stringify({ name, phone, service, division: "residential", source: "home-hero" })
-    );
-    router.push(`/${locale}/book`);
-  }
+/**
+ * Full-bleed hero. The photo is art-directed by viewport: a `<picture>` (built from
+ * next/image's getImageProps) picks one source by viewport — portrait crop below
+ * `lg`, wide plate from `lg` — so each viewport downloads only its own asset. All copy is real HTML over the image — nothing baked in.
+ *
+ * The CTA is a relative link (`?source=home-hero#book`): the fragment scrolls to
+ * the booking section, the query carries the lead source (read by BookingForm),
+ * and the relative href keeps the current locale.
+ */
+export default async function Hero({ locale, headline, subheadline }: HeroProps) {
+  const t = await getTranslations({ locale, namespace: "hero" });
+  const common = { alt: "", fill: true, priority: true } as const;
+  const { props: desktop } = getImageProps({
+    ...common,
+    src: "/images/hero-maria-desktop.jpg",
+    sizes: "100vw",
+  });
+  const { props: mobile } = getImageProps({
+    ...common,
+    src: "/images/hero-maria-mobile.jpg",
+    sizes: "100vw",
+  });
 
   return (
-    <>
-      <section className="relative flex items-stretch overflow-hidden bg-white lg:min-h-[88vh]">
-        {/* Soft brand wash behind the composition */}
+    <section className="relative isolate flex items-end overflow-hidden bg-brand-navy-dark lg:min-h-[min(88vh,52rem)] lg:items-center">
+      {/* Photo block: top of the section on portrait layouts (text starts below her face), full-bleed from lg */}
+      <div className="absolute inset-x-0 top-0 -z-10 h-[133vw] max-h-[44rem] lg:inset-0 lg:h-auto lg:max-h-none">
+        {/* Art-directed plate: <picture> picks one source by viewport, so mobile never fetches the desktop asset */}
+        <picture>
+          <source media="(min-width: 1024px)" srcSet={desktop.srcSet} sizes={desktop.sizes} />
+          <source srcSet={mobile.srcSet} sizes={mobile.sizes} />
+          <img
+            {...mobile}
+            alt={t("imageAlt")}
+            className="absolute inset-0 h-full w-full object-cover object-top lg:object-[75%_center]"
+          />
+        </picture>
+
+        {/* Legibility scrims: fades into navy under the stacked text, left-to-right from lg */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_85%_15%,rgba(81,167,85,0.07),transparent_60%)]"
+          className="absolute inset-0 bg-gradient-to-t from-brand-navy-dark from-5% via-brand-navy-dark/60 via-35% to-transparent to-70% lg:bg-gradient-to-r lg:from-brand-navy-dark/90 lg:from-0% lg:via-brand-navy-dark/55 lg:via-45% lg:to-transparent lg:to-70%"
         />
+      </div>
 
-        <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center gap-10 px-4 py-16 sm:px-6 lg:flex-row lg:gap-14 lg:px-8 lg:py-0">
-          {/* Left — photo (container matches the image's natural ~4:3 ratio so it
-              fills without distortion or heavy cropping) */}
-          <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-3xl bg-brand-green-pale shadow-xl shadow-brand-navy/10 lg:w-1/2">
-            <Image
-              src="/images/hero-cleaning.jpg"
-              alt="Comfy Clean Co. cleaning team ready for a home visit"
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover object-center"
-            />
-          </div>
+      <div className="relative mx-auto w-full max-w-7xl px-4 pb-20 pt-[min(72vw,30rem)] sm:px-6 lg:py-24 lg:pt-24 lg:px-8">
+        <div className="flex max-w-xl flex-col items-start">
+          <Reveal>
+            <p className="mb-4 font-poppins text-xs font-bold uppercase tracking-[0.18em] text-brand-green-light">
+              {t("eyebrow")}
+            </p>
+          </Reveal>
 
-          {/* Right — copy + inline quote form */}
-          <div className="flex w-full flex-col items-start lg:w-1/2">
-            <Reveal>
-              <p className="mb-4 font-poppins text-xs font-bold uppercase tracking-[0.18em] text-brand-green-dark">
-                {tHero("eyebrow")}
-              </p>
-            </Reveal>
+          <Reveal delay={70}>
+            <h1 className="text-display mb-5 font-poppins font-extrabold text-white">
+              {headline}
+            </h1>
+          </Reveal>
 
-            <Reveal delay={70}>
-              <h1 className="text-display mb-5 font-poppins font-extrabold text-brand-navy">
-                {headline}
-              </h1>
-            </Reveal>
+          <Reveal delay={130}>
+            <p className="mb-6 max-w-xl font-inter text-lg leading-relaxed text-white/90">
+              {subheadline}
+            </p>
+          </Reveal>
 
-            <Reveal delay={130}>
-              <p className="mb-8 max-w-xl font-inter text-lg leading-relaxed text-brand-navy-dark/90">
-                {subheadline}
-              </p>
-            </Reveal>
+          <Reveal delay={190}>
+            <ul className="mb-8 flex flex-wrap gap-2">
+              {CHIPS.map(({ key, Icon }) => (
+                <li
+                  key={key}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 font-inter text-sm font-medium text-white backdrop-blur-sm"
+                >
+                  <Icon size={15} aria-hidden="true" className="text-brand-green-light" />
+                  {t(`chips.${key}`)}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
 
-            {/* Inline quick-quote form */}
-            <Reveal delay={190} className="w-full">
-              <form
-                className="flex w-full flex-col gap-4 rounded-2xl border border-gray-200 bg-white/90 p-6 shadow-lg shadow-brand-navy/5 backdrop-blur-sm"
-                onSubmit={handleSubmit}
+          <Reveal delay={250}>
+            <div className="flex flex-col items-start gap-4">
+              <Link
+                href="?source=home-hero#book"
+                className="press inline-flex items-center justify-center rounded-lg bg-brand-green px-7 py-3.5 font-poppins text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-brand-green-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                <p className="font-poppins text-lg font-bold text-brand-navy">
-                  {tHero("quoteTitle")}
-                </p>
-                <input
-                  type="text"
-                  placeholder={tHero("namePlaceholder")}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className={quoteFieldClass}
-                />
-                <input
-                  type="tel"
-                  placeholder={tHero("phonePlaceholder")}
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className={quoteFieldClass}
-                />
-                <select
-                  value={service}
-                  onChange={(e) => setService(e.target.value)}
-                  className={`${quoteFieldClass} ${service ? "text-brand-navy-dark" : "text-gray-500"}`}
-                >
-                  <option value="" disabled>
-                    {tHero("serviceNeeded")}
-                  </option>
-                  {residentialServices.map((s) => (
-                    <option key={s.slug} value={s.slug}>
-                      {items(`${s.slug}.title`)}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="submit"
-                  className="press inline-flex items-center justify-center gap-2 rounded-lg bg-brand-green px-6 py-3 font-poppins text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-brand-green-dark"
-                >
-                  {ctaPrimary}
-                </button>
-              </form>
-            </Reveal>
-
-            <Reveal delay={250}>
+                {t("cta_estimate")}
+              </Link>
               <Link
                 href={`/${locale}/services`}
-                className="group mt-5 inline-flex items-center gap-1.5 border-b-2 border-brand-navy/70 pb-0.5 font-poppins text-sm font-bold uppercase tracking-wider text-brand-navy transition-colors hover:border-brand-green hover:text-brand-green"
+                className="group inline-flex items-center gap-1.5 font-inter text-sm font-medium text-white/85 underline-offset-4 transition-colors hover:text-white hover:underline"
               >
-                {ctaSecondary}
+                {t("cta_secondary")}
                 <ArrowRight
-                  size={15}
+                  size={14}
+                  aria-hidden="true"
                   className="transition-transform duration-200 ease-out-quart group-hover:translate-x-0.5"
                 />
               </Link>
-            </Reveal>
-          </div>
+            </div>
+          </Reveal>
         </div>
-      </section>
+      </div>
 
-      {/* Wave motif — bridges the white hero into the green WhyUs band */}
-      <WaveDivider fill="var(--color-brand-green)" className="-mt-px" />
-    </>
+      {/* Wave motif — drips the photo into the green WhyUs band */}
+      <WaveDivider fill="var(--color-brand-green)" className="absolute inset-x-0 bottom-0 -mb-px" />
+    </section>
   );
 }

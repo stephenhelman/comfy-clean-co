@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import {
@@ -42,16 +42,6 @@ const inputClass =
   "w-full bg-white border border-gray-300 text-brand-navy-dark placeholder:text-gray-500 rounded-lg px-4 py-3 font-inter text-sm focus:border-brand-green focus:ring-2 focus:ring-brand-green/30 focus:outline-none transition-colors";
 const labelClass = "block font-poppins font-bold text-xs uppercase tracking-wider text-brand-navy mb-2";
 
-const PREFILL_KEY = "comfy_quote_prefill";
-
-interface Prefill {
-  name?: string;
-  phone?: string;
-  service?: string;
-  division?: Division;
-  source?: string;
-}
-
 const REQUIRED = ["name", "phone", "email", "division", "service"] as const;
 
 export default function BookingForm({
@@ -81,27 +71,6 @@ export default function BookingForm({
   const [notes, setNotes] = useState("");
   // Transactional SMS consent — optional, unchecked by default.
   const [smsConsent, setSmsConsent] = useState(false);
-  // A carried source (e.g. "home-hero") set by the hero prefill wins over the placement default.
-  const [carriedSource, setCarriedSource] = useState<string | null>(null);
-
-  // Hero quick-quote → localStorage prefill (only when not a locked service page).
-  useEffect(() => {
-    if (lockService) return;
-    try {
-      const stored = localStorage.getItem(PREFILL_KEY);
-      if (!stored) return;
-      const p = JSON.parse(stored) as Prefill;
-      if (p.name) setName(p.name);
-      if (p.phone) setPhone(p.phone);
-      if (p.division) setDivision(p.division);
-      if (p.service && getServiceBySlug(p.service)) setService(p.service);
-      if (p.source) setCarriedSource(p.source);
-      localStorage.removeItem(PREFILL_KEY);
-    } catch {
-      // ignore
-    }
-  }, [lockService]);
-
   const serviceOptions = getServicesByDivision(division);
 
   function onDivisionChange(next: Division) {
@@ -139,7 +108,8 @@ export default function BookingForm({
       preferredTime: preferredTime || undefined,
       notes: notes || undefined,
       lang,
-      source: carriedSource ?? source,
+      // A `?source=` query (e.g. the hero CTA's "home-hero") wins over the placement default.
+      source: new URLSearchParams(window.location.search).get("source") || source,
       smsConsent,
       website: (e.currentTarget.elements.namedItem("website") as HTMLInputElement)?.value ?? "",
     };
