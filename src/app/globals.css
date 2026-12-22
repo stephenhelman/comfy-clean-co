@@ -78,6 +78,13 @@ p {
   }
 }
 
+/* ----- In-page anchor scroll (hero CTA → #book): smooth, instant under reduced motion ----- */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 /* ----- Form success entrance ----- */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes pop-in {
