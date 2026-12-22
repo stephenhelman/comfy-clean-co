@@ -17,7 +17,15 @@
     "quoteTitle": "Obtén tu Cotización Gratis",
     "namePlaceholder": "Tu Nombre",
     "phonePlaceholder": "Número de Teléfono",
-    "serviceNeeded": "Servicio que Necesitas"
+    "serviceNeeded": "Servicio que Necesitas",
+    "cta_estimate": "Obtén Tu Estimado Gratis →",
+    "imageAlt": "María de Comfy Clean Co., sonriendo en una sala recién limpiada",
+    "chips": {
+      "residential": "Limpieza Residencial",
+      "commercial": "Limpieza Comercial",
+      "scheduling": "Horarios Flexibles",
+      "trusted": "Confiable y Seguro"
+    }
   },
   "whyUs": {
     "label": "POR QUÉ ELEGIRNOS",

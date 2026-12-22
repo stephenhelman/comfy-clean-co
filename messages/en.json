@@ -17,7 +17,15 @@
     "quoteTitle": "Get Your Free Quote",
     "namePlaceholder": "Your Name",
     "phonePlaceholder": "Phone Number",
-    "serviceNeeded": "Service Needed"
+    "serviceNeeded": "Service Needed",
+    "cta_estimate": "Get Your Free Estimate →",
+    "imageAlt": "Maria from Comfy Clean Co., smiling in a freshly cleaned living room",
+    "chips": {
+      "residential": "Residential Cleaning",
+      "commercial": "Commercial Cleaning",
+      "scheduling": "Flexible Scheduling",
+      "trusted": "Reliable & Trusted"
+    }
   },
   "whyUs": {
     "label": "WHY CHOOSE US",
