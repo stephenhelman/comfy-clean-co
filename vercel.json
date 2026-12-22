@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/cron/poll-google-reviews",
-      "schedule": "0 8 * * *"
+      "schedule": "0 8 * * 1"
     },
     {
       "path": "/api/cron/reviews",

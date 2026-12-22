@@ -1,14 +1,13 @@
-// Live Google reviews from the Places API (New). Server only.
+// Places API (New) client. Server only.
 //
-// Google's Places policy does not allow saving or caching review content, so
-// every call here is `no-store` and nothing is written to the database. React
-// cache() only dedupes calls within a single request.
+// COST RULE: this is the Places "Atmosphere" SKU (the `reviews` field). It is
+// called by exactly ONE thing: the weekly poller at
+// /api/cron/poll-google-reviews. Never import this from a page, layout,
+// server component or client component; public pages read GoogleReview and
+// BusinessSettings from the database.
 //
-// The legacy Place Details endpoint is not an option: it returns NOT_FOUND for
-// this listing. The new API returns at most 5 reviews, chosen by Google, and
-// has no "newest" sort.
-import { cache } from "react";
-
+// The legacy Place Details endpoint returns NOT_FOUND for this listing. The
+// new API returns at most 5 reviews, chosen by Google, with no "newest" sort.
 export interface PlaceReview {
   id: string;
   authorName: string;
@@ -49,7 +48,7 @@ interface ApiPlace {
 }
 
 /** Returns null when Google can't be reached or isn't configured. */
-export const getPlaceData = cache(async (placeId: string | null): Promise<PlaceData | null> => {
+export async function fetchPlaceData(placeId: string | null): Promise<PlaceData | null> {
   const apiKey = process.env.GOOGLE_PLACES_API_KEY;
   if (!placeId || !apiKey) return null;
 
@@ -88,4 +87,4 @@ export const getPlaceData = cache(async (placeId: string | null): Promise<PlaceD
     console.error("Places API fetch failed:", err);
     return null;
   }
-});
+}
