@@ -85,6 +85,22 @@ p {
   }
 }
 
+/* ----- Hero entrance -----
+   Load-time (not scroll) stagger for above-the-fold copy: a CSS animation, so no
+   IntersectionObserver gate can leave the CTA hidden below the observer's margin.
+   Fill is `backwards` only, so content is visible by default and after the run. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  .hero-in {
+    animation: hero-rise 500ms var(--ease-out-quart) var(--hero-delay, 0ms) backwards;
+  }
+}
+
 /* ----- Form success entrance ----- */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes pop-in {

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getImageProps } from "next/image";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight, Building2, CalendarCheck, Home, ShieldCheck } from "lucide-react";
-import Reveal from "@/components/ui/Reveal";
 import WaveDivider from "@/components/ui/WaveDivider";
 
 interface HeroProps {
@@ -59,45 +58,45 @@ export default async function Hero({ locale, headline, subheadline }: HeroProps)
         {/* Legibility scrims: fades into navy under the stacked text, left-to-right from lg */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-brand-navy-dark from-5% via-brand-navy-dark/60 via-35% to-transparent to-70% lg:bg-gradient-to-r lg:from-brand-navy-dark/90 lg:from-0% lg:via-brand-navy-dark/55 lg:via-45% lg:to-transparent lg:to-70%"
+          className="absolute inset-0 bg-gradient-to-t from-brand-navy-dark via-brand-navy-dark/95 via-37% to-transparent to-60% lg:bg-gradient-to-r lg:from-brand-navy-dark lg:via-brand-navy-dark/88 lg:via-45% lg:to-transparent lg:to-78%"
         />
       </div>
 
-      <div className="relative mx-auto w-full max-w-7xl px-4 pb-20 pt-[min(72vw,30rem)] sm:px-6 lg:py-24 lg:pt-24 lg:px-8">
+      <div className="relative mx-auto w-full max-w-7xl px-4 pb-16 pt-[min(88vw,32rem)] sm:px-6 lg:py-24 lg:pt-24 lg:px-8">
         <div className="flex max-w-xl flex-col items-start">
-          <Reveal>
-            <p className="mb-4 font-poppins text-xs font-bold uppercase tracking-[0.18em] text-brand-green-light">
+          <div className="hero-in">
+            <p className="mb-3 font-poppins text-xs font-bold uppercase tracking-[0.18em] text-brand-green-light sm:mb-4">
               {t("eyebrow")}
             </p>
-          </Reveal>
+          </div>
 
-          <Reveal delay={70}>
-            <h1 className="text-display mb-5 font-poppins font-extrabold text-white">
+          <div className="hero-in" style={{ "--hero-delay": "60ms" } as React.CSSProperties}>
+            <h1 className="mb-4 text-balance font-poppins text-[2.125rem] font-extrabold leading-[1.05] tracking-[-0.025em] text-white sm:text-display sm:mb-5">
               {headline}
             </h1>
-          </Reveal>
+          </div>
 
-          <Reveal delay={130}>
-            <p className="mb-6 max-w-xl font-inter text-lg leading-relaxed text-white/90">
+          <div className="hero-in" style={{ "--hero-delay": "120ms" } as React.CSSProperties}>
+            <p className="mb-6 hidden max-w-xl text-pretty font-inter text-lg leading-relaxed text-white/90 min-[400px]:block">
               {subheadline}
             </p>
-          </Reveal>
+          </div>
 
-          <Reveal delay={190}>
-            <ul className="mb-8 flex flex-wrap gap-2">
+          <div className="hero-in" style={{ "--hero-delay": "180ms" } as React.CSSProperties}>
+            <ul className="mb-6 flex flex-wrap gap-1.5 sm:mb-8 sm:gap-2">
               {CHIPS.map(({ key, Icon }) => (
                 <li
                   key={key}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 font-inter text-sm font-medium text-white backdrop-blur-sm"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-brand-navy-dark/60 px-3 py-1.5 font-inter text-sm font-medium text-white"
                 >
                   <Icon size={15} aria-hidden="true" className="text-brand-green-light" />
                   {t(`chips.${key}`)}
                 </li>
               ))}
             </ul>
-          </Reveal>
+          </div>
 
-          <Reveal delay={250}>
+          <div className="hero-in" style={{ "--hero-delay": "240ms" } as React.CSSProperties}>
             <div className="flex flex-col items-start gap-4">
               <Link
                 href="?source=home-hero#book"
@@ -113,11 +112,11 @@ export default async function Hero({ locale, headline, subheadline }: HeroProps)
                 <ArrowRight
                   size={14}
                   aria-hidden="true"
-                  className="transition-transform duration-200 ease-out-quart group-hover:translate-x-0.5"
+                  className="transition-transform duration-200 ease-out-quart [@media(hover:hover)]:group-hover:translate-x-0.5"
                 />
               </Link>
             </div>
-          </Reveal>
+          </div>
         </div>
       </div>
 
